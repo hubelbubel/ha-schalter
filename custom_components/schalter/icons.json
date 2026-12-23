@@ -1,0 +1,45 @@
+{
+  "entity": {
+    "event": {
+      "taste": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_1": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_2": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_3": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_4": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_an1": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_aus1": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_an2": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_aus2": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_an3": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_aus3": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_an4": {
+        "default": "mdi:gesture-tap-button"
+      },
+      "taste_aus4": {
+        "default": "mdi:gesture-tap-button"
+      }
+    }
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up switches",
+        "description": "The switches are taken from Zigbee2MQTT. Assign buttons afterwards in the sidebar under “Schalter”.",
+        "data": {
+          "basis": "Zigbee2MQTT base topic"
+        },
+        "data_description": {
+          "basis": "Found in Zigbee2MQTT under Settings → MQTT. Almost always “zigbee2mqtt”."
+        }
+      },
+      "reconfigure": {
+        "title": "Change base topic",
+        "data": {
+          "basis": "Zigbee2MQTT base topic"
+        },
+        "data_description": {
+          "basis": "Found in Zigbee2MQTT under Settings → MQTT. Almost always “zigbee2mqtt”."
+        }
+      }
+    },
+    "error": {
+      "basis_ungueltig": "The topic must not be empty or contain + or #.",
+      "mqtt_fehlt": "The MQTT integration is not connected.",
+      "keine_antwort": "No Zigbee2MQTT device list was found under this topic.",
+      "keine_schalter": "Zigbee2MQTT knows none of the supported switches."
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured.",
+      "reconfigure_successful": "The base topic was changed."
+    }
+  },
+  "entity": {
+    "event": {
+      "taste": {
+        "name": "Button",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_1": {
+        "name": "Top left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_2": {
+        "name": "Bottom left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_3": {
+        "name": "Top right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_4": {
+        "name": "Bottom right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_an1": {
+        "name": "Row 1 left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_an2": {
+        "name": "Row 2 left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_an3": {
+        "name": "Row 3 left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_an4": {
+        "name": "Row 4 left",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_aus1": {
+        "name": "Row 1 right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_aus2": {
+        "name": "Row 2 right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_aus3": {
+        "name": "Row 3 right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "taste_aus4": {
+        "name": "Row 4 right",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "double_press": "Double press",
+              "triple_press": "Triple press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "mqtt_fehlt": {
+      "message": "The MQTT integration is not ready."
+    },
+    "nicht_belegt": {
+      "message": "No valid action is assigned here."
+    },
+    "unbekannt": {
+      "message": "This switch or button does not exist."
+    },
+    "ungueltig": {
+      "message": "Home Assistant does not understand the action: {error}"
+    }
+  }
+}

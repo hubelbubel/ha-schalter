@@ -1,0 +1,235 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Schalter einrichten",
+        "description": "Die Schalter werden aus Zigbee2MQTT übernommen. Tasten belegst du danach in der Seitenleiste unter „Schalter“.",
+        "data": {
+          "basis": "Basis-Thema von Zigbee2MQTT"
+        },
+        "data_description": {
+          "basis": "Steht in Zigbee2MQTT unter Einstellungen → MQTT. Fast immer „zigbee2mqtt“."
+        }
+      },
+      "reconfigure": {
+        "title": "Basis-Thema ändern",
+        "data": {
+          "basis": "Basis-Thema von Zigbee2MQTT"
+        },
+        "data_description": {
+          "basis": "Steht in Zigbee2MQTT unter Einstellungen → MQTT. Fast immer „zigbee2mqtt“."
+        }
+      }
+    },
+    "error": {
+      "basis_ungueltig": "Das Thema darf nicht leer sein und kein + oder # enthalten.",
+      "mqtt_fehlt": "Die MQTT-Integration ist nicht verbunden.",
+      "keine_antwort": "Unter diesem Thema gibt es keine Geräteliste von Zigbee2MQTT.",
+      "keine_schalter": "Zigbee2MQTT kennt keinen der unterstützten Schalter."
+    },
+    "abort": {
+      "single_instance_allowed": "Schalter ist schon eingerichtet.",
+      "reconfigure_successful": "Das Basis-Thema wurde geändert."
+    }
+  },
+  "entity": {
+    "event": {
+      "taste": {
+        "name": "Taste",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_1": {
+        "name": "Links oben",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_2": {
+        "name": "Links unten",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_3": {
+        "name": "Rechts oben",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_4": {
+        "name": "Rechts unten",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_an1": {
+        "name": "Reihe 1 links",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_an2": {
+        "name": "Reihe 2 links",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_an3": {
+        "name": "Reihe 3 links",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_an4": {
+        "name": "Reihe 4 links",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_aus1": {
+        "name": "Reihe 1 rechts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_aus2": {
+        "name": "Reihe 2 rechts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_aus3": {
+        "name": "Reihe 3 rechts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      },
+      "taste_aus4": {
+        "name": "Reihe 4 rechts",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Einfach gedrückt",
+              "double_press": "Zweifach gedrückt",
+              "triple_press": "Dreifach gedrückt",
+              "long_press_start": "Halten beginnt",
+              "long_press_end": "Losgelassen"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "mqtt_fehlt": {
+      "message": "Die MQTT-Integration ist nicht bereit."
+    },
+    "nicht_belegt": {
+      "message": "Hier ist keine gültige Aktion hinterlegt."
+    },
+    "unbekannt": {
+      "message": "Diesen Schalter oder diese Taste gibt es nicht."
+    },
+    "ungueltig": {
+      "message": "Home Assistant versteht die Aktion nicht: {error}"
+    }
+  }
+}

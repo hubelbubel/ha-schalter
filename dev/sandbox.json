@@ -1,0 +1,28 @@
+{
+  "domain": "schalter",
+  "simulator": ["dev/simulator.py"],
+  "flows": [
+    {
+      "domain": "mqtt",
+      "steps": [
+        {
+          "broker": "127.0.0.1",
+          "port": 1883,
+          "protocol": "3.1.1",
+          "other_settings": { "set_client_cert": false, "set_ca_cert": "off", "transport": "tcp" }
+        }
+      ]
+    },
+    { "domain": "schalter", "wait_for": ["light.flur"], "steps": [{ "basis": "zigbee2mqtt" }] }
+  ],
+  "ws_befehle": ["dev/sandbox_belegung.py"],
+  "settle_s": 20,
+  "shots": [
+    { "name": "panel-handy", "path": "/schalter", "size": [390, 844], "dark": true },
+    { "name": "panel-handy-detail", "path": "/schalter", "size": [390, 844], "dark": true, "click": ["[data-ieee='0x0000000001700001']", "[data-taste='2']", "[data-art=halten]"] },
+    { "name": "panel-handy-aktion", "path": "/schalter", "size": [390, 844], "click": ["[data-ieee='0x0000000001700001']", "[data-taste='3']", "[data-aktion=neu]", "[data-id='light.flur']", "[data-aktion=sichern]"] },
+    { "name": "panel-handy-verlauf", "path": "/schalter", "size": [390, 844], "dark": true, "click": ["[data-tab=verlauf]"] },
+    { "name": "panel-tablet", "path": "/schalter", "size": [820, 1180], "click": ["[data-ieee='0xb4e3f90000000003']"] },
+    { "name": "ha-handy-integration", "path": "/config/integrations/integration/schalter", "size": [390, 844] }
+  ]
+}

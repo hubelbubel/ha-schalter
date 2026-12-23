@@ -1,0 +1,10 @@
+# Testumgebung: Home Assistant 2026.10; amqtt nur für den Simulator (dev/simulator.py)
+pytest-homeassistant-custom-component==0.13.375
+home-assistant-frontend==20260930.5
+aiousbwatcher==1.1.2
+serialx==1.11.0
+psutil-home-assistant==0.0.1
+habluetooth==7.1.2
+ruff==0.17.6
+mypy==2.4.1
+amqtt==0.12.2
