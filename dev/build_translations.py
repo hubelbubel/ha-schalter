@@ -66,6 +66,7 @@ TASTEN: dict[str, T] = {
 EXCEPTIONS: dict[str, T] = {
     "mqtt_fehlt": ("Die MQTT-Integration ist nicht bereit.", "The MQTT integration is not ready."),
     "nicht_belegt": ("Hier ist keine gültige Aktion hinterlegt.", "No valid action is assigned here."),
+    "raum_unbekannt": ("Diesen Bereich gibt es in Home Assistant nicht mehr.", "This area no longer exists in Home Assistant."),
     "unbekannt": ("Diesen Schalter oder diese Taste gibt es nicht.", "This switch or button does not exist."),
     "ungueltig": ("Home Assistant versteht die Aktion nicht: {error}", "Home Assistant does not understand the action: {error}"),
 }

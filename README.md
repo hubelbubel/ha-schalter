@@ -38,6 +38,10 @@ Geht das Loslassen im Funk verloren, endet das Halten nach 15 s, beim Xiaomi nac
 
 Die Schalter erscheinen von selbst in der Seitenleiste unter „Schalter“, auch später angelernte.
 
+## Räume
+
+Die Übersicht ist nach den Bereichen von Home Assistant gegliedert. Hat das Gerät von Zigbee2MQTT schon einen Bereich, übernimmt der Schalter ihn. Beide Geräte bleiben gleich, egal ob der Bereich hier im Panel oder in Home Assistant geändert wird. Neue Räume werden in Home Assistant angelegt (Einstellungen → Bereiche).
+
 ## Eigene Automationen
 
 Jede Taste ist ein Ereignis (`event.…`), auch ohne Belegung im Panel.

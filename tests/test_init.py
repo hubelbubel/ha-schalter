@@ -9,7 +9,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -168,6 +168,63 @@ async def test_geraet_loeschen(hass: HomeAssistant, loaded: MockConfigEntry) -> 
     assert XIAOMI not in loaded.runtime_data.geraete
 
 
+async def test_raeume_sind_die_bereiche_von_ha(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Der Schalter und sein MQTT-Gerät haben immer denselben Bereich, egal wo er geändert wird."""
+    geraete, bereiche = dr.async_get(hass), ar.async_get(hass)
+    bad, flur = bereiche.async_create("Bad"), bereiche.async_create("Flur")
+    mqtt_entry = hass.config_entries.async_entries("mqtt")[0]
+    eigenes = geraete.async_get_device_by_identifier((DOMAIN, XIAOMI), loaded.entry_id)
+    assert eigenes
+    r = loaded.runtime_data.raeume
+
+    def ids() -> list[str | None]:
+        return [g.area_id for i in (eigenes.id, mqtt.id) if (g := geraete.async_get(i))]
+
+    geraete.async_update_device(eigenes.id, area_id=bad.id)
+    await hass.async_block_till_done()
+    # Erst jetzt meldet Zigbee2MQTT das Gerät bei MQTT an
+    mqtt = geraete.async_get_or_create(
+        config_entry_id=mqtt_entry.entry_id, identifiers={("mqtt", f"zigbee2mqtt_{XIAOMI}")}
+    )
+    await hass.async_block_till_done()
+    assert ids() == [bad.id, bad.id]
+    geraete.async_update_device(mqtt.id, area_id=flur.id)
+    await hass.async_block_till_done()
+    assert ids() == [flur.id, flur.id]
+    r.setzen(XIAOMI, bad.id)
+    await hass.async_block_till_done()
+    assert ids() == [bad.id, bad.id]
+    with pytest.raises(HomeAssistantError):
+        r.setzen(XIAOMI, "keller")
+    geraete.async_update_device(eigenes.id, area_id=None)
+    await hass.async_block_till_done()
+    assert ids() == [None, None]
+    assert [b["name"] for b in r.alle()] == ["Bad", "Flur"]
+
+
+async def test_raum_vom_mqtt_geraet_bei_der_einrichtung(
+    hass: HomeAssistant, mqtt_mock: Any, entry: MockConfigEntry
+) -> None:
+    bad = ar.async_get(hass).async_create("Bad")
+    geraete = dr.async_get(hass)
+    mqtt = geraete.async_get_or_create(
+        config_entry_id=hass.config_entries.async_entries("mqtt")[0].entry_id,
+        identifiers={("mqtt", f"zigbee2mqtt_{XIAOMI}")},
+    )
+    geraete.async_update_device(mqtt.id, area_id=bad.id)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    liste_senden(hass)
+    await hass.async_block_till_done()
+    eigenes = geraete.async_get_device_by_identifier((DOMAIN, XIAOMI), entry.entry_id)
+    assert eigenes
+    assert eigenes.area_id == bad.id
+    stand = entry.runtime_data.stand()
+    assert next(s for s in stand["schalter"] if s["ieee"] == XIAOMI)["raum"] == bad.id
+
+
 async def test_websocket(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any) -> None:
     licht = async_mock_service(hass, "light", "toggle")
     ws = await hass_ws_client(hass)
@@ -186,7 +243,7 @@ async def test_websocket(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_c
     assert len(licht) == 1
     assert (await frage("belegen", **wo, wert=None))["success"]
     assert (await frage("testen", **wo))["error"]["code"] == "nicht_belegt"
-    assert (await frage("ansicht", ieee=GIRA, titel="Oben", bild="lightbee"))["success"]
+    assert (await frage("ansicht", ieee=GIRA, titel="Oben", bild="lightbee", raum=None))["success"]
     assert (await frage("doppelklick", ieee=GIRA, taste="2", an=True))["success"]
     assert (await frage("zeiten", doppelklick_ms=400, halten_ms=600))["success"]
     assert not (await frage("zeiten", doppelklick_ms=5, halten_ms=600))["success"]

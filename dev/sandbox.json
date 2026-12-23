@@ -23,6 +23,7 @@
     { "name": "panel-handy-aktion", "path": "/schalter", "size": [390, 844], "click": ["[data-ieee='0x0000000001700001']", "[data-taste='3']", "[data-aktion=neu]", "[data-id='light.flur']", "[data-aktion=sichern]"] },
     { "name": "panel-handy-verlauf", "path": "/schalter", "size": [390, 844], "dark": true, "click": ["[data-tab=verlauf]"] },
     { "name": "panel-tablet", "path": "/schalter", "size": [820, 1180], "click": ["[data-ieee='0xb4e3f90000000003']"] },
+    { "name": "panel-handy-ansicht", "path": "/schalter", "size": [390, 844], "click": ["[data-ieee='0x0000000001700001']", "[data-aktion=ansicht]"] },
     { "name": "ha-handy-integration", "path": "/config/integrations/integration/schalter", "size": [390, 844] }
   ]
 }

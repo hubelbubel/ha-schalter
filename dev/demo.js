@@ -10,6 +10,7 @@ const schalter = (ieee, titel, modell, bilder, bild, tasten, belegung, mehr = {}
 const licht = (id, richtung) => ({ dimmen: { lampen: [id], richtung, schritt: 6 } });
 const PTM = "EnOcean PTM 215Z (Friends of Hue)";
 const stand = {
+  raeume: [["bad", "Bad"], ["buero", "Büro"], ["dach", "Dachgeschoss"], ["kind", "Kinderzimmer"], ["wohnen", "Wohnzimmer"]].map(([id, name]) => ({ id, name })),
   schalter: [
     schalter("a1", "Badezimmer Wandschalter", "YPHIX / Vesternet, 8 Tasten", ["yphix"], "yphix", ACHT, {
       an1: { einfach: { aktionen: [a("light.turn_on", "light.bad_decke")] }, halten: licht("light.bad_decke", "heller") },
@@ -36,6 +37,8 @@ const stand = {
     { ieee: "a3", taste: "1", art: "zweifach", zeit: vor(2) }, { ieee: "a2", taste: "1", art: "einfach", zeit: vor(18) }, { ieee: "a5", taste: "1", art: "einfach", zeit: vor(75) },
   ],
 };
+const RAUM = { a1: "bad", a2: "buero", a3: "dach", a4: "kind", a5: "buero" };
+for (const s of stand.schalter) s.raum = RAUM[s.ieee];
 for (const s of stand.schalter) s.letzter = stand.verlauf.find((v) => v.ieee === s.ieee) || null;
 const NAMEN = {
   "light.bad_decke": "Bad Decke", "light.bad_spiegel": "Bad Spiegel", "light.buero_schreibtisch": "Büro Schreibtisch", "light.dachgeschoss_decke": "Dachgeschoss Decke",
@@ -56,7 +59,7 @@ const befehle = {
   },
   testen: (m) => klick(m, m.art),
   doppelklick: (m) => { (finde(m).belegung[m.taste] ??= {}).doppelklick = m.an; hoerer({ typ: "stand" }); },
-  ansicht(m) { Object.assign(finde(m), m.titel ? { titel: m.titel } : {}, m.bild ? { bild: m.bild } : {}); hoerer({ typ: "stand" }); },
+  ansicht(m) { Object.assign(finde(m), m.titel ? { titel: m.titel } : {}, m.bild ? { bild: m.bild } : {}, "raum" in m ? { raum: m.raum } : {}); hoerer({ typ: "stand" }); },
   zeiten({ doppelklick_ms, halten_ms }) { stand.zeiten = { doppelklick_ms, halten_ms }; hoerer({ typ: "stand" }); },
 };
 const frage = new URLSearchParams(location.search);

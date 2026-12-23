@@ -25,6 +25,8 @@ time.sleep(3)  # Die Geräteliste kommt kurz nach der Einrichtung
 print(
     json.dumps(
         [
+            {"type": "config/area_registry/create", "name": "Dachgeschoss"},
+            {"type": "schalter/ansicht", "ieee": GIRA, "raum": "dachgeschoss"},
             belegen(GIRA, "1", "einfach", licht("toggle", "light.dachgeschoss")),
             belegen(GIRA, "1", "zweifach", licht("toggle", "light.flur")),
             belegen(GIRA, "2", "halten", dimmen("light.dachgeschoss", "dunkler")),

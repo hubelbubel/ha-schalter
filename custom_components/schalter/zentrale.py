@@ -53,6 +53,7 @@ from .geraet import (
     geraete_lesen,
     helligkeiten,
 )
+from .raeume import Raeume
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +86,9 @@ class Zentrale:
         self.fehler: dict[tuple[str, str, str], str] = {}
         """Belegungen, die Home Assistant nicht (mehr) versteht."""
         self.verlauf: deque[dict[str, Any]] = deque(maxlen=VERLAUF_MAX)
+        self.raeume = Raeume(
+            hass, entry, lambda: list(self.geraete), lambda: self._an_panel({"typ": "stand"})
+        )
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._erkennung: dict[str, Erkennung] = {}
         self._abos: dict[str, CALLBACK_TYPE] = {}
@@ -111,6 +115,7 @@ class Zentrale:
                 await self._aufnehmen(Geraet(ieee, g["name"], g["modell"]))
         for ieee in self.geraete:
             await self._skripte_bauen(ieee)
+        self.entry.async_on_unload(self.raeume.async_starten())
         self._abo_liste = await mqtt.async_subscribe(
             self.hass, f"{self.basis}/bridge/devices", self._liste
         )
@@ -430,6 +435,7 @@ class Zentrale:
                 {
                     "ieee": ieee,
                     "titel": self.titel(ieee),
+                    "raum": self.raeume.raum(ieee),
                     "z2m_name": g.name,
                     "modell": modell.name,
                     "bilder": list(modell.bilder),
@@ -449,6 +455,7 @@ class Zentrale:
             )
         return {
             "schalter": sorted(schalter, key=lambda s: str(s["titel"]).casefold()),
+            "raeume": self.raeume.alle(),
             "zeiten": self.zeiten_ms(),
             "grenzen": {"doppelklick_ms": DOPPELKLICK_MS, "halten_ms": HALTEN_MS},
             "verlauf": list(self.verlauf),

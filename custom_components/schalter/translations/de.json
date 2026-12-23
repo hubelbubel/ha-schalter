@@ -225,6 +225,9 @@
     "nicht_belegt": {
       "message": "Hier ist keine gültige Aktion hinterlegt."
     },
+    "raum_unbekannt": {
+      "message": "Diesen Bereich gibt es in Home Assistant nicht mehr."
+    },
     "unbekannt": {
       "message": "Diesen Schalter oder diese Taste gibt es nicht."
     },

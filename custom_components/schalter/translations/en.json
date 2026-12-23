@@ -225,6 +225,9 @@
     "nicht_belegt": {
       "message": "No valid action is assigned here."
     },
+    "raum_unbekannt": {
+      "message": "This area no longer exists in Home Assistant."
+    },
     "unbekannt": {
       "message": "This switch or button does not exist."
     },

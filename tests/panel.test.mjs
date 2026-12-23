@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
-  AKTIONEN, FORMEN, aktionBauen, aktionLesen, aktionText, anzahlBelegt, aufzaehlen, belegungText, dimmRichtung, entitaetenSuchen, schalterBild, vorZeit,
+  AKTIONEN, FORMEN, aktionBauen, aktionLesen, aktionText, anzahlBelegt, aufzaehlen, belegungText, dimmRichtung, entitaetenSuchen, nachRaeumen, schalterBild, vorZeit,
 } from "../custom_components/schalter/frontend/schalter-panel.js";
 
 const states = {
@@ -67,4 +67,11 @@ test("jedes Bild hat genau die Tasten seines Modells", () => {
       assert.equal(svg.match(/data-taste=/g).length, tasten.length);
     }
   }
+});
+
+test("Übersicht nach Räumen", () => {
+  const raeume = [{ id: "bad", name: "Bad" }, { id: "flur", name: "Flur" }];
+  const s = [{ ieee: 1, raum: null }, { ieee: 2, raum: "bad" }, { ieee: 3, raum: "weg" }];
+  assert.deepEqual(nachRaeumen(s, raeume).map((g) => [g.name, g.schalter.map((x) => x.ieee)]), [["Bad", [2]], ["Ohne Raum", [1, 3]]]);
+  assert.deepEqual(nachRaeumen([s[0]], raeume).map((g) => g.name), [""]);
 });

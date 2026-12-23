@@ -29,6 +29,7 @@ SHOTS: list[tuple[str, tuple[int, int], str, list[str]]] = [
     ("detail-tablet", TABLET, "dark", ["[data-ieee=a3]", "[data-art=zweifach]"]),
     ("aktion", HANDY, "dark", ["[data-ieee=a3]", "[data-taste='4']", "[data-aktion=neu]", "[data-befehl=an]", "[data-id='light.flur']"]),
     ("ansicht", HANDY, "dark", ["[data-ieee=a4]", "[data-aktion=ansicht]"]),
+    ("uebersicht-tablet", TABLET, "dark", []),
     ("live", HANDY, "dark", ["[data-ieee=a3]", "[data-aktion=testen]"]),
     ("verlauf", HANDY, "dark", ["[data-tab=verlauf]"]),
     ("einstellungen", HANDY, "dark", ["[data-tab=zeiten]"]),

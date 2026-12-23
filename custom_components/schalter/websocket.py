@@ -95,12 +95,15 @@ async def ws_doppelklick(
         probatio.Required("ieee"): str,
         probatio.Optional("titel"): str,
         probatio.Optional("bild"): str,
+        probatio.Optional("raum"): probatio.Any(str, None),
     },
 )
 async def ws_ansicht(
     conn: websocket_api.ActiveConnection, msg: dict[str, Any], z: Zentrale
 ) -> None:
     z.ansicht(msg["ieee"], msg.get("titel"), msg.get("bild"))
+    if "raum" in msg:
+        z.raeume.setzen(msg["ieee"], msg["raum"])
 
 
 def _bereich(grenzen: tuple[int, int, int]) -> Any:
