@@ -68,7 +68,7 @@ async def async_remove_config_entry_device(
     """Löschen geht nur bei Schaltern, die Zigbee2MQTT nicht mehr nennt."""
     zentrale = entry.runtime_data
     kennungen = {i for domain, i in device.identifiers if domain == DOMAIN}
-    if kennungen & zentrale.vorhanden:
+    if not all(zentrale.fehlt(ieee) for ieee in kennungen):
         return False
     for ieee in kennungen:
         zentrale.vergessen(ieee)

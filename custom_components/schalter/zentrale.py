@@ -25,7 +25,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.script import Script, async_validate_actions_config
 from homeassistant.helpers.storage import Store
@@ -78,8 +78,8 @@ class Zentrale:
         self.entry = entry
         self.basis: str = entry.data[CONF_BASIS]
         self.geraete: dict[str, Geraet] = {}
-        self.vorhanden: set[str] = set()
-        """Schalter, die Zigbee2MQTT zurzeit nennt."""
+        self.vorhanden: set[str] | None = None
+        """Schalter, die Zigbee2MQTT zurzeit nennt. None, solange seine Liste fehlt."""
         self.zeiten = Zeiten()
         self.belegung: dict[str, dict[str, Any]] = {}
         """Je Schalter: titel, bild und tasten → Klickart → Belegung."""
@@ -407,8 +407,33 @@ class Zentrale:
         self._speichern()
         self._an_panel({"typ": "stand"})
 
+    def fehlt(self, ieee: str) -> bool:
+        """Zigbee2MQTT nennt den Schalter nicht mehr. Ohne seine Liste gilt keiner als gelöscht."""
+        return self.vorhanden is not None and ieee not in self.vorhanden
+
+    def entfernen(self, ieees: list[str]) -> None:
+        """Aus dem Panel: Schalter samt Gerät und Belegungen löschen, alle oder keinen."""
+        for ieee in ieees:
+            self._kennt(ieee)
+            if not self.fehlt(ieee):
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="noch_vorhanden"
+                )
+        geraete = dr.async_get(self.hass)
+        for ieee in ieees:
+            self.vergessen(ieee)
+            if geraet := geraete.async_get_device_by_identifier(
+                (DOMAIN, ieee), self.entry.entry_id
+            ):
+                geraete.async_remove_device(geraet.id)
+
     def vergessen(self, ieee: str) -> None:
         """Entfernt einen Schalter, den es in Zigbee2MQTT nicht mehr gibt."""
+        for wer in [k for k in self._dimmer if k[0] == ieee]:
+            self._dimmen_stoppen(*wer)
+        for eintrag in [e for e in self.verlauf if e["ieee"] == ieee]:
+            self.verlauf.remove(eintrag)
+        self.fehler = {k: v for k, v in self.fehler.items() if k[0] != ieee}
         self.geraete.pop(ieee, None)
         self.belegung.pop(ieee, None)
         if ab := self._abos.pop(ieee, None):
@@ -440,7 +465,7 @@ class Zentrale:
                     "modell": modell.name,
                     "bilder": list(modell.bilder),
                     "bild": self.belegung.get(ieee, {}).get("bild", modell.bilder[0]),
-                    "vorhanden": ieee in self.vorhanden,
+                    "vorhanden": not self.fehlt(ieee),
                     "arten": list(modell.arten),
                     "wartet": not modell.klicks_fertig,
                     "tasten": [{"key": t.key, "name": t.name} for t in modell.tasten],

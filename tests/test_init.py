@@ -168,6 +168,48 @@ async def test_geraet_loeschen(hass: HomeAssistant, loaded: MockConfigEntry) -> 
     assert XIAOMI not in loaded.runtime_data.geraete
 
 
+async def test_entfernen_aus_dem_panel(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any
+) -> None:
+    """Belegungen, Gerät und Entitäten gehen mit; neu angelernt kommt der Schalter leer zurück."""
+    async_mock_service(hass, "light", "toggle")
+    z = loaded.runtime_data
+    await z.async_belegen(XIAOMI, "1", "einfach", {"aktionen": [LICHT]})
+    druecken(hass, "PC_Schalter", "single")
+    ws = await hass_ws_client(hass)
+    befehl = {"type": "schalter/entfernen", "ieees": [XIAOMI]}
+    await ws.send_json_auto_id(befehl)
+    assert (await ws.receive_json())["error"]["code"] == "noch_vorhanden"
+    assert XIAOMI in z.geraete
+    liste_senden(hass, LISTE[:-1], retain=False)
+    await hass.async_block_till_done()
+    assert [s["ieee"] for s in z.stand()["schalter"] if not s["vorhanden"]] == [XIAOMI]
+    await ws.send_json_auto_id(befehl)
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert XIAOMI not in z._daten()["geraete"]
+    assert XIAOMI not in z._daten()["belegung"]
+    assert not [e for e in z.verlauf if e["ieee"] == XIAOMI]
+    geraete = dr.async_get(hass)
+    assert geraete.async_get_device_by_identifier((DOMAIN, XIAOMI), loaded.entry_id) is None
+    assert len(hass.states.async_entity_ids("event")) == 20
+    liste_senden(hass, LISTE, retain=False)
+    await hass.async_block_till_done()
+    assert z.tasten(XIAOMI) == {}
+    assert len(hass.states.async_entity_ids("event")) == 21
+
+
+async def test_ohne_liste_gilt_kein_schalter_als_geloescht(
+    hass: HomeAssistant, loaded: MockConfigEntry
+) -> None:
+    """Startet Zigbee2MQTT noch, darf nichts zum Entfernen angeboten werden."""
+    z = loaded.runtime_data
+    z.vorhanden = None
+    assert all(s["vorhanden"] for s in z.stand()["schalter"])
+    with pytest.raises(HomeAssistantError):
+        z.entfernen([XIAOMI])
+
+
 async def test_raeume_sind_die_bereiche_von_ha(
     hass: HomeAssistant, loaded: MockConfigEntry
 ) -> None:

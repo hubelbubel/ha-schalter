@@ -225,6 +225,9 @@
     "nicht_belegt": {
       "message": "Hier ist keine gültige Aktion hinterlegt."
     },
+    "noch_vorhanden": {
+      "message": "Diesen Schalter gibt es in Zigbee2MQTT noch. Lösche ihn zuerst dort."
+    },
     "raum_unbekannt": {
       "message": "Diesen Bereich gibt es in Home Assistant nicht mehr."
     },

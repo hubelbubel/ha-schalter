@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.1.1 – 23.12.2026
+
+- Schalter entfernen: Was in Zigbee2MQTT gelöscht ist, steht in der Übersicht unter „Nicht mehr in Zigbee2MQTT“ und lässt sich dort einzeln oder zusammen entfernen, samt Gerät und Belegungen.
+- Solange Zigbee2MQTT noch startet, gilt kein Schalter mehr als gelöscht.
+
 ## 0.1.0 – 23.12.2026
 
 - Erste Version: Wandschalter aus Zigbee2MQTT mit Bild, Taste antippen, Klickart wählen, Aktion hinterlegen.

@@ -106,6 +106,13 @@ async def ws_ansicht(
         z.raeume.setzen(msg["ieee"], msg["raum"])
 
 
+@_befehl("entfernen", {probatio.Required("ieees"): [str]})
+async def ws_entfernen(
+    conn: websocket_api.ActiveConnection, msg: dict[str, Any], z: Zentrale
+) -> None:
+    z.entfernen(msg["ieees"])
+
+
 def _bereich(grenzen: tuple[int, int, int]) -> Any:
     return probatio.All(int, probatio.Range(min=grenzen[0], max=grenzen[1]))
 
@@ -130,6 +137,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_testen,
         ws_doppelklick,
         ws_ansicht,
+        ws_entfernen,
         ws_zeiten,
     ):
         websocket_api.async_register_command(hass, befehl)

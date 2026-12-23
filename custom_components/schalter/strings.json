@@ -225,6 +225,9 @@
     "nicht_belegt": {
       "message": "No valid action is assigned here."
     },
+    "noch_vorhanden": {
+      "message": "This switch still exists in Zigbee2MQTT. Delete it there first."
+    },
     "raum_unbekannt": {
       "message": "This area no longer exists in Home Assistant."
     },

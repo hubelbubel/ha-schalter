@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
-  AKTIONEN, FORMEN, aktionBauen, aktionLesen, aktionText, anzahlBelegt, aufzaehlen, belegungText, dimmRichtung, entitaetenSuchen, nachRaeumen, schalterBild, vorZeit,
+  AKTIONEN, FORMEN, aktionBauen, aktionLesen, aktionText, anzahlBelegt, aufzaehlen, belegungText, dimmRichtung, entitaetenSuchen, entfernenText, nachRaeumen, schalterBild, vorZeit,
 } from "../custom_components/schalter/frontend/schalter-panel.js";
 
 const states = {
@@ -74,4 +74,10 @@ test("Übersicht nach Räumen", () => {
   const s = [{ ieee: 1, raum: null }, { ieee: 2, raum: "bad" }, { ieee: 3, raum: "weg" }];
   assert.deepEqual(nachRaeumen(s, raeume).map((g) => [g.name, g.schalter.map((x) => x.ieee)]), [["Bad", [2]], ["Ohne Raum", [1, 3]]]);
   assert.deepEqual(nachRaeumen([s[0]], raeume).map((g) => g.name), [""]);
+});
+
+test("Entfernen sagt, was verloren geht", () => {
+  const s = (titel, belegung = {}) => ({ titel, belegung, arten: ["einfach"], tasten: [{ key: "1" }] });
+  assert.equal(entfernenText([s("Flur")]), "„Flur“ wird hier und unter Geräte gelöscht.");
+  assert.equal(entfernenText([s("Flur", { 1: { einfach: { aktionen: [{}] } } }), s("Bad")]), "2 Schalter werden hier und unter Geräte gelöscht, mit 1 Belegung.");
 });

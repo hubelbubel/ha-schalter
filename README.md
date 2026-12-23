@@ -77,6 +77,10 @@ actions:
 - Löst eine Taste doppelt aus, gibt es für sie noch eine alte Automation.
 - Tut eine Taste nichts: Reiter „Verlauf“ zeigt, was ankommt. Für die Fehlersuche die Diagnose-Datei am Integrationseintrag herunterladen.
 
+## Schalter entfernen
+
+Zuerst in Zigbee2MQTT löschen. Danach steht der Schalter in der Übersicht unter „Nicht mehr in Zigbee2MQTT“ und lässt sich dort entfernen, einzeln oder alle zusammen. Gerät, Ereignisse und Belegungen gehen mit. Von selbst löscht die Integration nichts, damit ein neu angelernter Schalter seine Belegungen behält.
+
 ## Entfernen
 
 Integrationseintrag löschen (löscht auch die Belegungen), dann im Marketplace bzw. in HACS entfernen und Home Assistant neu starten.
@@ -92,4 +96,4 @@ python dev/ha_sandbox.py /tmp/ha-shots
 
 ## Stand
 
-Version 0.1.0. Getestet in einem echten Home Assistant 2026.10 mit nachgebautem Zigbee2MQTT, noch nicht an echten Schaltern.
+Version 0.1.1. Getestet in einem echten Home Assistant 2026.10 mit nachgebautem Zigbee2MQTT, noch nicht an echten Schaltern.

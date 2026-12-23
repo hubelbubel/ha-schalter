@@ -30,6 +30,10 @@ const stand = {
     schalter("a5", "PC Schalter", "Xiaomi WXKG01LM", ["xiaomi"], "xiaomi", [{ key: "1", name: "Taste" }], {
       1: { einfach: { aktionen: [a("homeassistant.toggle", "switch.pc_steckdose")] } },
     }, { arten: ["einfach", "zweifach", "dreifach", "halten"], wartet: false }),
+    schalter("a6", "Alter Flurschalter", PTM, ["gira", "lightbee"], "gira", VIER, {
+      1: { einfach: { aktionen: [a("light.toggle", "light.flur")] } },
+    }, { vorhanden: false }),
+    schalter("a7", "Alter Kellerschalter", PTM, ["gira", "lightbee"], "gira", VIER, {}, { vorhanden: false }),
   ],
   zeiten: { doppelklick_ms: 350, halten_ms: 500 },
   grenzen: { doppelklick_ms: [200, 800, 350], halten_ms: [300, 1500, 500] },
@@ -60,6 +64,7 @@ const befehle = {
   testen: (m) => klick(m, m.art),
   doppelklick: (m) => { (finde(m).belegung[m.taste] ??= {}).doppelklick = m.an; hoerer({ typ: "stand" }); },
   ansicht(m) { Object.assign(finde(m), m.titel ? { titel: m.titel } : {}, m.bild ? { bild: m.bild } : {}, "raum" in m ? { raum: m.raum } : {}); hoerer({ typ: "stand" }); },
+  entfernen({ ieees }) { stand.schalter = stand.schalter.filter((s) => !ieees.includes(s.ieee)); hoerer({ typ: "stand" }); },
   zeiten({ doppelklick_ms, halten_ms }) { stand.zeiten = { doppelklick_ms, halten_ms }; hoerer({ typ: "stand" }); },
 };
 const frage = new URLSearchParams(location.search);

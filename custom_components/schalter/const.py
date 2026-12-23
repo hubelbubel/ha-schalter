@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "schalter"
-VERSION: Final = "0.1.0"
+VERSION: Final = "0.1.1"
 
 CONF_BASIS: Final = "basis"
 BASIS_VORGABE: Final = "zigbee2mqtt"

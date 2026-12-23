@@ -108,6 +108,13 @@ export function entitaetenSuchen(states, domains, suche) {
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
+/** Was beim Entfernen verloren geht, als Satz. */
+export function entfernenText(schalter) {
+  const n = schalter.reduce((summe, s) => summe + anzahlBelegt(s), 0);
+  const wer = schalter.length === 1 ? `„${schalter[0].titel}“ wird` : `${schalter.length} Schalter werden`;
+  return `${wer} hier und unter Geräte gelöscht${n ? `, mit ${n} ${n === 1 ? "Belegung" : "Belegungen"}` : ""}.`;
+}
+
 /** Schalter je Raum, Räume nach Namen, ohne Raum zuletzt. Gibt es keinen Raum, eine Gruppe ohne Namen. */
 export function nachRaeumen(schalter, raeume) {
   const gruppen = raeume.map((r) => ({ name: r.name, schalter: schalter.filter((s) => s.raum === r.id) })).filter((g) => g.schalter.length);
@@ -484,12 +491,16 @@ class SchalterPanel extends Basis {
 
   _schalterSeite() {
     if (!this._stand.schalter.length) return '<div class="karte"><p class="leer">Zigbee2MQTT nennt noch keinen unterstützten Schalter.</p></div>';
-    return nachRaeumen(this._stand.schalter, this._stand.raeume).map((g) => `${g.name ? `<h2 class="raum">${esc(g.name)}</h2>` : ""}<div class="raster">${g.schalter.map((s) => this._kachel(s)).join("")}</div>`).join("");
+    const weg = this._stand.schalter.filter((s) => !s.vorhanden);
+    const raster = (schalter) => `<div class="raster">${schalter.map((s) => this._kachel(s)).join("")}</div>`;
+    const gruppen = nachRaeumen(this._stand.schalter.filter((s) => s.vorhanden), this._stand.raeume);
+    return gruppen.map((g) => `${g.name ? `<h2 class="raum">${esc(g.name)}</h2>` : ""}${raster(g.schalter)}`).join("")
+      + (weg.length ? `<h2 class="raum">Nicht mehr in Zigbee2MQTT</h2>${raster(weg)}<div class="knoepfe"><button class="knopf" data-aktion="weg" data-ieee="">${icon("zu", 18)}${weg.length === 1 ? "Schalter entfernen" : `Alle ${weg.length} entfernen`}</button></div>` : "");
   }
 
   _kachel(s) {
     const n = anzahlBelegt(s);
-    const zeile = !s.vorhanden ? "In Zigbee2MQTT nicht gefunden" : n ? `${n} ${n === 1 ? "Belegung" : "Belegungen"}` : "Noch nicht belegt";
+    const zeile = n ? `${n} ${n === 1 ? "Belegung" : "Belegungen"}` : "Noch nicht belegt";
     const belegt = s.tasten.filter((t) => belegteArten(s, t.key).length).map((t) => t.key);
     return `<button class="karte kachel" data-aktion="oeffnen" data-ieee="${esc(s.ieee)}"><span class="wand">${schalterBild(s.bild, { tasten: s.tasten, belegt })}</span>
       <span class="txt"><b>${esc(s.titel)}</b><span class="neben">${zeile}${s.letzter ? `<br>Gedrückt ${vorZeit(s.letzter.zeit)}` : ""}</span></span></button>`;
@@ -505,7 +516,8 @@ class SchalterPanel extends Basis {
       belegt: s.tasten.filter((t) => belegteArten(s, t.key).length).map((t) => t.key),
     });
     const raum = this._stand.raeume.find((r) => r.id === s.raum)?.name;
-    return `${raum ? `<p class="neben" style="margin:-8px 4px 12px">${esc(raum)}</p>` : ""}<div class="spalten"><div class="links"><div class="buehne wand">${bild}</div><p class="neben zuletzt ${f ? "frisch" : ""}" aria-live="polite">${zuletzt}</p></div>${this._editor(s, name(this._taste))}</div>`;
+    const weg = s.vorhanden ? "" : `<section class="karte" style="margin-bottom:16px"><p style="margin:0">Zigbee2MQTT kennt diesen Schalter nicht mehr.</p><div class="knoepfe"><button class="knopf" data-aktion="weg" data-ieee="${esc(s.ieee)}">${icon("zu", 18)}Schalter entfernen</button></div></section>`;
+    return `${raum ? `<p class="neben" style="margin:-8px 4px 12px">${esc(raum)}</p>` : ""}${weg}<div class="spalten"><div class="links"><div class="buehne wand">${bild}</div><p class="neben zuletzt ${f ? "frisch" : ""}" aria-live="polite">${zuletzt}</p></div>${this._editor(s, name(this._taste))}</div>`;
   }
 
   _editor(s, name) {
@@ -587,6 +599,9 @@ class SchalterPanel extends Basis {
         <p class="neben" style="margin:-6px 0 14px">Die Räume sind die Bereiche von Home Assistant. Eine Änderung gilt auch dort.</p>
         ${s.bilder.length > 1 ? `<div class="chips">${s.bilder.map((x) => `<button class="chip" style="border-radius:var(--ds-radius-m);padding:4px 14px 10px" data-aktion="bild" data-bild="${x}" aria-pressed="${x === b.bild}"><span style="display:block;width:92px;padding:10px 0 4px">${schalterBild(x)}</span>${BILD_NAMEN[x]}</button>`).join("")}</div>` : ""}
         <p class="neben" style="margin:0 0 14px">${esc(s.modell)}<br>Zigbee2MQTT: ${esc(s.z2m_name)}</p><button class="knopf gold" data-aktion="ansicht-sichern">Speichern</button>`;
+    } else if (b.art === "weg") {
+      inhalt = `${kopf("Schalter entfernen?")}<p style="margin:0 0 14px">${esc(entfernenText(b.schalter))}</p>
+        <div class="knoepfe"><button class="knopf" data-aktion="schliessen">Abbrechen</button><button class="knopf gold" data-aktion="weg-ja">Entfernen</button></div>`;
     } else {
       const lampen = b.art === "lampen";
       const typ = AKTIONEN[b.typ];
@@ -599,7 +614,7 @@ class SchalterPanel extends Basis {
         <button class="knopf gold" style="margin-top:12px;flex:none" data-aktion="sichern">Speichern</button>`;
     }
     this._ebene.innerHTML = `<div class="decke" data-aktion="decke"><div class="blatt" role="dialog" aria-modal="true">${inhalt}</div></div>`;
-    if (b.art !== "ansicht") this._auswahl();
+    if (b.art === "aktion" || b.art === "lampen") this._auswahl();
   }
 
   _auswahl() {
@@ -686,6 +701,15 @@ class SchalterPanel extends Basis {
         break;
       }
       case "ansicht": this._blattZeigen({ art: "ansicht", titel: this._schalter.titel, bild: this._schalter.bild, raum: this._schalter.raum }); break;
+      case "weg": this._blattZeigen({ art: "weg", schalter: this._stand.schalter.filter((s) => !s.vorhanden && (!d.ieee || s.ieee === d.ieee)) }); break;
+      case "weg-ja":
+        this._ws("entfernen", { ieees: b.schalter.map((s) => s.ieee) }).then((ok) => {
+          if (!ok) return;
+          this._blattZeigen(null);
+          this._waehlen({ _ieee: null });
+          this._melden(b.schalter.length === 1 ? "Schalter entfernt." : `${b.schalter.length} Schalter entfernt.`);
+        });
+        break;
       case "bild": this._blattZeigen({ ...b, bild: d.bild }); break;
       case "ansicht-sichern":
         this._ws("ansicht", { ieee: this._ieee, titel: b.titel, bild: b.bild, raum: b.raum || null }).then((ok) => ok && this._blattZeigen(null));
