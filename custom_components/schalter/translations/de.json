@@ -218,9 +218,18 @@
       }
     }
   },
+  "services": {
+    "licht_umschalten": {
+      "name": "Lichter gemeinsam umschalten",
+      "description": "Brennt mindestens eine Lampe des Ziels, gehen alle aus, sonst gehen alle an."
+    }
+  },
   "exceptions": {
     "mqtt_fehlt": {
       "message": "Die MQTT-Integration ist nicht bereit."
+    },
+    "keine_lampe": {
+      "message": "Im gewählten Ziel gibt es keine erreichbare Lampe."
     },
     "nicht_belegt": {
       "message": "Hier ist keine gültige Aktion hinterlegt."

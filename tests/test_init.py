@@ -243,7 +243,7 @@ async def test_raeume_sind_die_bereiche_von_ha(
     geraete.async_update_device(eigenes.id, area_id=None)
     await hass.async_block_till_done()
     assert ids() == [None, None]
-    assert [b["name"] for b in r.alle()] == ["Bad", "Flur"]
+    assert [b["name"] for b in loaded.runtime_data.stand()["raeume"]] == ["Bad", "Flur"]
 
 
 async def test_raum_vom_mqtt_geraet_bei_der_einrichtung(

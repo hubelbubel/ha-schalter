@@ -1,0 +1,4 @@
+licht_umschalten:
+  target:
+    entity:
+      domain: light

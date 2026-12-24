@@ -54,19 +54,28 @@ from .geraet import (
     helligkeiten,
 )
 from .raeume import Raeume
+from .ziele import lampen_im_raum, orte
 
 _LOGGER = logging.getLogger(__name__)
 
 type SchalterConfigEntry = ConfigEntry[Zentrale]
 
+_ORTE = probatio.All(cv.ensure_list, [str], probatio.Length(min=1))
 DIMMEN_SCHEMA = probatio.Schema(
-    {
-        probatio.Required("lampen"): probatio.All(
-            cv.ensure_list, [cv.entity_domain(LIGHT_DOMAIN)], probatio.Length(min=1)
-        ),
-        probatio.Required("richtung"): probatio.In(("heller", "dunkler", "wechselnd")),
-        probatio.Optional("schritt", default=6): probatio.All(int, probatio.Range(min=1, max=25)),
-    }
+    probatio.All(
+        {
+            probatio.Optional("lampen"): probatio.All(
+                cv.ensure_list, [cv.entity_domain(LIGHT_DOMAIN)], probatio.Length(min=1)
+            ),
+            probatio.Optional("bereiche"): _ORTE,
+            probatio.Optional("etagen"): _ORTE,
+            probatio.Required("richtung"): probatio.In(("heller", "dunkler", "wechselnd")),
+            probatio.Optional("schritt", default=6): probatio.All(
+                int, probatio.Range(min=1, max=25)
+            ),
+        },
+        cv.has_at_least_one_key("lampen", "bereiche", "etagen"),
+    )
 )
 
 
@@ -271,14 +280,26 @@ class Zentrale:
         if aufgabe := self._dimmer.pop((ieee, taste), None):
             aufgabe.cancel()
 
+    def _helligkeit(self, lampen: list[str]) -> dict[str, int]:
+        """Helligkeit der erreichbaren Lampen, 0 bei ausgeschalteten."""
+        return {
+            lampe: int(zustand.attributes.get(ATTR_BRIGHTNESS) or 0)
+            for lampe in lampen
+            if (zustand := self.hass.states.get(lampe))
+            and zustand.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+        }
+
     async def _dimmen(
         self, wer: tuple[str, str], dimmen: Mapping[str, Any], context: Context
     ) -> None:
-        stand: dict[str, int] = {}
-        for lampe in dimmen["lampen"]:
-            zustand = self.hass.states.get(lampe)
-            if zustand and zustand.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-                stand[lampe] = int(zustand.attributes.get(ATTR_BRIGHTNESS) or 0)
+        stand = self._helligkeit(dimmen.get("lampen", []))
+        im_raum = self._helligkeit(
+            lampen_im_raum(self.hass, dimmen.get("bereiche", []), dimmen.get("etagen", []))
+        )
+        # Brennt im Raum schon etwas, bleiben die ausgeschalteten Lampen dort aus
+        if any(im_raum.values()):
+            im_raum = {lampe: wert for lampe, wert in im_raum.items() if wert}
+        stand = im_raum | stand
         match dimmen["richtung"]:
             case "heller":
                 richtung = 1
@@ -480,7 +501,7 @@ class Zentrale:
             )
         return {
             "schalter": sorted(schalter, key=lambda s: str(s["titel"]).casefold()),
-            "raeume": self.raeume.alle(),
+            **orte(self.hass),
             "zeiten": self.zeiten_ms(),
             "grenzen": {"doppelklick_ms": DOPPELKLICK_MS, "halten_ms": HALTEN_MS},
             "verlauf": list(self.verlauf),

@@ -41,5 +41,10 @@
         "default": "mdi:gesture-tap-button"
       }
     }
+  },
+  "services": {
+    "licht_umschalten": {
+      "service": "mdi:lightbulb-group"
+    }
   }
 }

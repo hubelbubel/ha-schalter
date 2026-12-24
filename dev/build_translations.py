@@ -63,8 +63,18 @@ TASTEN: dict[str, T] = {
     **{f"taste_an{n}": (f"Reihe {n} links", f"Row {n} left") for n in range(1, 5)},
     **{f"taste_aus{n}": (f"Reihe {n} rechts", f"Row {n} right") for n in range(1, 5)},
 }
+DIENSTE: dict[str, dict[str, T]] = {
+    "licht_umschalten": {
+        "name": ("Lichter gemeinsam umschalten", "Toggle lights together"),
+        "description": (
+            "Brennt mindestens eine Lampe des Ziels, gehen alle aus, sonst gehen alle an.",
+            "If at least one light of the target is on, all are turned off, otherwise all are turned on.",
+        ),
+    }
+}
 EXCEPTIONS: dict[str, T] = {
     "mqtt_fehlt": ("Die MQTT-Integration ist nicht bereit.", "The MQTT integration is not ready."),
+    "keine_lampe": ("Im gewählten Ziel gibt es keine erreichbare Lampe.", "The selected target has no available light."),
     "nicht_belegt": ("Hier ist keine gültige Aktion hinterlegt.", "No valid action is assigned here."),
     "noch_vorhanden": ("Diesen Schalter gibt es in Zigbee2MQTT noch. Lösche ihn zuerst dort.", "This switch still exists in Zigbee2MQTT. Delete it there first."),
     "raum_unbekannt": ("Diesen Bereich gibt es in Home Assistant nicht mehr.", "This area no longer exists in Home Assistant."),
@@ -93,6 +103,7 @@ def build(lang: int) -> dict[str, Any]:
         "entity": {
             "event": {k: {"name": v[lang], "state_attributes": arten} for k, v in TASTEN.items()}
         },
+        "services": pick(DIENSTE, lang),
         "exceptions": {k: {"message": v[lang]} for k, v in EXCEPTIONS.items()},
     }
 

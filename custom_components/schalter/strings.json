@@ -218,9 +218,18 @@
       }
     }
   },
+  "services": {
+    "licht_umschalten": {
+      "name": "Toggle lights together",
+      "description": "If at least one light of the target is on, all are turned off, otherwise all are turned on."
+    }
+  },
   "exceptions": {
     "mqtt_fehlt": {
       "message": "The MQTT integration is not ready."
+    },
+    "keine_lampe": {
+      "message": "The selected target has no available light."
     },
     "nicht_belegt": {
       "message": "No valid action is assigned here."

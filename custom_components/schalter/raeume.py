@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import area_registry as ar, device_registry as dr
+from homeassistant.helpers import area_registry as ar, device_registry as dr, floor_registry as fr
 
 from .const import DOMAIN
 
@@ -43,6 +43,7 @@ class Raeume:
         abos = (
             self._hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, self._geraet_geaendert),
             self._hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, self._bereich_geaendert),
+            self._hass.bus.async_listen(fr.EVENT_FLOOR_REGISTRY_UPDATED, self._etage_geaendert),
         )
 
         @callback
@@ -68,10 +69,6 @@ class Raeume:
     def raum(self, ieee: str) -> str | None:
         """ID des Bereichs, sonst None."""
         return next((g.area_id for g in self._beide(ieee) if g.area_id), None)
-
-    def alle(self) -> list[dict[str, str]]:
-        bereiche = [{"id": b.id, "name": b.name} for b in self._bereiche.async_list_areas()]
-        return sorted(bereiche, key=lambda b: b["name"].casefold())
 
     def setzen(self, ieee: str, raum: str | None) -> None:
         if raum is not None and self._bereiche.async_get_area(raum) is None:
@@ -105,4 +102,8 @@ class Raeume:
 
     @callback
     def _bereich_geaendert(self, _: Event[ar.EventAreaRegistryUpdatedData]) -> None:
+        self._geaendert()
+
+    @callback
+    def _etage_geaendert(self, _: Event[fr.EventFloorRegistryUpdatedData]) -> None:
         self._geaendert()

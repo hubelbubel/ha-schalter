@@ -42,6 +42,19 @@ Die Schalter erscheinen von selbst in der Seitenleiste unter „Schalter“, auc
 
 Die Übersicht ist nach den Bereichen von Home Assistant gegliedert. Hat das Gerät von Zigbee2MQTT schon einen Bereich, übernimmt der Schalter ihn. Beide Geräte bleiben gleich, egal ob der Bereich hier im Panel oder in Home Assistant geändert wird. Neue Räume werden in Home Assistant angelegt (Einstellungen → Bereiche).
 
+## Räume und Etagen als Ziel
+
+Bei Licht, Rollladen, Medien und beim Dimmen lassen sich statt einzelner Geräte auch Räume und Etagen wählen, auch gemischt. Welche Geräte dazugehören, bestimmt Home Assistant bei jedem Tastendruck neu, wie bei Automationen. Ausgeblendete Entitäten bleiben unberührt.
+
+| Aktion | Verhalten im Raum oder auf der Etage |
+|---|---|
+| Licht umschalten | brennt mindestens eine Lampe, gehen alle aus, sonst alle an (`schalter.licht_umschalten`) |
+| Licht ein- und ausschalten, Medien | alle gleich |
+| Rollladen umschalten | jeder für sich (`cover.toggle`); für gleiche Stellung „Öffnen“ und „Schließen“ nehmen |
+| Dimmen | nur brennende Lampen; ist alles aus, macht „Heller“ alle an |
+
+„Gerät“ (Steckdosen, Lüfter), Szenen, Skripte und Automationen werden einzeln gewählt, damit keine Steckdose versehentlich mit ausgeht. Liegen eine Gruppe aus Zigbee2MQTT und ihre Lampen im selben Raum, besser die Gruppe oder die Lampen ausblenden, sonst werden sie doppelt gedimmt.
+
 ## Eigene Automationen
 
 Jede Taste ist ein Ereignis (`event.…`), auch ohne Belegung im Panel.
@@ -96,4 +109,4 @@ python dev/ha_sandbox.py /tmp/ha-shots
 
 ## Stand
 
-Version 0.1.1. Getestet in einem echten Home Assistant 2026.10 mit nachgebautem Zigbee2MQTT, noch nicht an echten Schaltern.
+Version 0.2.0. Getestet in einem echten Home Assistant 2026.10 mit nachgebautem Zigbee2MQTT, noch nicht an echten Schaltern.

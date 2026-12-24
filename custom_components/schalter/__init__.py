@@ -13,7 +13,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
-from . import websocket
+from . import websocket, ziele
 from .const import DOMAIN, PANEL_URL, STATIC_URL, STORAGE_KEY, STORAGE_VERSION, VERSION
 from .zentrale import SchalterConfigEntry, Zentrale
 
@@ -22,11 +22,12 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Einmal je Start: Datei des Panels und Websocket-Befehle bereitstellen."""
+    """Einmal je Start: Datei des Panels, Websocket-Befehle und Dienst bereitstellen."""
     await hass.http.async_register_static_paths(
         [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "frontend"), True)]
     )
     websocket.async_register(hass)
+    ziele.async_register(hass)
     return True
 
 

@@ -9,8 +9,12 @@ const schalter = (ieee, titel, modell, bilder, bild, tasten, belegung, mehr = {}
 });
 const licht = (id, richtung) => ({ dimmen: { lampen: [id], richtung, schritt: 6 } });
 const PTM = "EnOcean PTM 215Z (Friends of Hue)";
+const ORTE = {
+  bad: ["light.bad_decke", "light.bad_spiegel"], buero: ["light.buero_schreibtisch"], dach: ["light.dachgeschoss_decke"], kind: ["light.kinderzimmer", "cover.kinderzimmer"], wohnen: ["light.wohnzimmer"],
+};
 const stand = {
-  raeume: [["bad", "Bad"], ["buero", "Büro"], ["dach", "Dachgeschoss"], ["kind", "Kinderzimmer"], ["wohnen", "Wohnzimmer"]].map(([id, name]) => ({ id, name })),
+  raeume: [["bad", "Bad"], ["buero", "Büro"], ["dach", "Dachgeschoss"], ["kind", "Kinderzimmer"], ["wohnen", "Wohnzimmer"]].map(([id, name]) => ({ id, name, entitaeten: ORTE[id] })),
+  etagen: [{ id: "eg", name: "Erdgeschoss", entitaeten: ["light.wohnzimmer", "light.flur", "light.buero_schreibtisch"] }, { id: "og", name: "Obergeschoss", entitaeten: [...ORTE.bad, ...ORTE.dach, ...ORTE.kind] }],
   schalter: [
     schalter("a1", "Badezimmer Wandschalter", "YPHIX / Vesternet, 8 Tasten", ["yphix"], "yphix", ACHT, {
       an1: { einfach: { aktionen: [a("light.turn_on", "light.bad_decke")] }, halten: licht("light.bad_decke", "heller") },
@@ -25,7 +29,7 @@ const stand = {
       2: { halten: licht("light.dachgeschoss_decke", "dunkler") },
     }),
     schalter("a4", "Kinderzimmer Wandschalter", PTM, ["gira", "lightbee"], "lightbee", VIER, {
-      1: { einfach: { aktionen: [a("light.toggle", "light.kinderzimmer")] } }, 3: { einfach: { aktionen: [a("scene.turn_on", "scene.gute_nacht")] } },
+      1: { einfach: { aktionen: [{ action: "schalter.licht_umschalten", target: { floor_id: ["og"], area_id: ["wohnen"] } }] }, halten: { dimmen: { bereiche: ["kind"], richtung: "heller", schritt: 6 } } }, 3: { einfach: { aktionen: [a("scene.turn_on", "scene.gute_nacht")] } },
     }),
     schalter("a5", "PC Schalter", "Xiaomi WXKG01LM", ["xiaomi"], "xiaomi", [{ key: "1", name: "Taste" }], {
       1: { einfach: { aktionen: [a("homeassistant.toggle", "switch.pc_steckdose")] } },

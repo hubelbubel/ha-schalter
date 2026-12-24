@@ -7,6 +7,7 @@ Home-Assistant-Integration (Domain `schalter`, per HACS installierbar). Entstand
 - `geraet/`: Modelle mit ihren Zigbee2MQTT-Meldungen (`modelle.py`), Klickerkennung als Zustandsautomat ohne Uhr (`erkennung.py`), Dimmschritte. Ohne HA-Importe.
 - `zentrale.py`: MQTT-Abos (`<Basis>/bridge/devices`, je Schalter `<Basis>/<Name>`), Speicher `schalter.daten`, Skripte, Dimmen. Arbeitet ohne Panel: Fällt die Oberfläche nach einem HA-Update aus, schalten die Tasten weiter. Das bleibt so.
 - `raeume.py`: Räume sind die Bereiche von HA, nicht im eigenen Speicher. Hält das eigene Gerät und das MQTT-Gerät von Zigbee2MQTT (`zigbee2mqtt_<ieee>`) im selben Bereich.
+- `ziele.py`: Räume und Etagen als Ziel, aufgelöst von HA (`helpers/target.py`). Dienst `schalter.licht_umschalten` steht in Belegungen und Automationen des Nutzers und wird nicht umbenannt.
 - `event.py`: je Taste ein Ereignis. Die Ereignisnamen (`EREIGNISSE` in `const.py`) stehen in Automationen des Nutzers und werden nicht umbenannt.
 - Aktionen liegen im Format von Home Assistant im Speicher (`{"aktionen": [...]}`), Dimmen als `{"dimmen": {...}}`.
 - `frontend/schalter-panel.js`: Panel ohne Build in einer Datei, Design „Anthrazit & Gold“ (Tokens wie `ha-mova-vacuum-card/frontend/src/design.ts`, gemeinsam ändern). Keine internen Bausteine des HA-Frontends außer `ha-menu-button`. Reine Funktionen und Bilder (`FORMEN`, `schalterBild`) als `export`, getestet in `tests/panel.test.mjs`.

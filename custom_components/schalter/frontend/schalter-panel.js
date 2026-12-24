@@ -8,10 +8,9 @@
 
 export const ART_NAMEN = { einfach: "Einfach", zweifach: "Zweifach", dreifach: "Dreifach", halten: "Halten", loslassen: "Losgelassen" };
 
-const zielAktion = (action) => ({ action });
 export const AKTIONEN = {
   licht: {
-    name: "Licht", icon: "licht", domains: ["light"],
+    name: "Licht", icon: "licht", domains: ["light"], orte: true,
     befehle: { um: ["Umschalten", "light.toggle"], an: ["Einschalten", "light.turn_on"], aus: ["Ausschalten", "light.turn_off"] },
   },
   szene: { name: "Szene", icon: "szene", domains: ["scene"], befehle: { an: ["Aktivieren", "scene.turn_on"] } },
@@ -20,11 +19,11 @@ export const AKTIONEN = {
     befehle: { um: ["Umschalten", "homeassistant.toggle"], an: ["Einschalten", "homeassistant.turn_on"], aus: ["Ausschalten", "homeassistant.turn_off"] },
   },
   rollladen: {
-    name: "Rollladen", icon: "rollladen", domains: ["cover"],
+    name: "Rollladen", icon: "rollladen", domains: ["cover"], orte: true,
     befehle: { um: ["Umschalten", "cover.toggle"], auf: ["Öffnen", "cover.open_cover"], zu: ["Schließen", "cover.close_cover"], stopp: ["Stoppen", "cover.stop_cover"] },
   },
   medien: {
-    name: "Medien", icon: "medien", domains: ["media_player"],
+    name: "Medien", icon: "medien", domains: ["media_player"], orte: true,
     befehle: {
       play: ["Wiedergabe/Pause", "media_player.media_play_pause"], lauter: ["Lauter", "media_player.volume_up"],
       leiser: ["Leiser", "media_player.volume_down"], weiter: ["Nächster Titel", "media_player.media_next_track"], aus: ["Ausschalten", "media_player.turn_off"],
@@ -36,26 +35,45 @@ export const AKTIONEN = {
 
 const liste = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
 
+/** Auswahl im Formular → Feld im Ziel von Home Assistant und beim Dimmen. */
+export const ZIELE = {
+  entitaeten: { name: "Einzeln", ziel: "entity_id", dimmen: "lampen" },
+  raeume: { name: "Räume", ziel: "area_id", dimmen: "bereiche" },
+  etagen: { name: "Etagen", ziel: "floor_id", dimmen: "etagen" },
+};
+const ZIEL_LISTE = Object.keys(ZIELE);
+const hatOrt = (f) => f.raeume.length + f.etagen.length > 0;
+export const zielLeer = (f) => !f.entitaeten.length && !hatOrt(f);
+/** feld: „ziel“ oder „dimmen“; leere Listen fallen weg. */
+export const zielSchreiben = (f, feld) => Object.fromEntries(ZIEL_LISTE.filter((k) => f[k].length).map((k) => [ZIELE[k][feld], [...f[k]]]));
+export const zielLesen = (wert, feld) => Object.fromEntries(ZIEL_LISTE.map((k) => [k, [...liste(wert?.[ZIELE[k][feld]])]]));
+
+/** Mit Räumen schaltet „Umschalten“ alle Lampen gemeinsam, light.toggle kehrt jede einzeln um. */
+const dienst = (typ, befehl, f) => (typ === "licht" && befehl === "um" && hatOrt(f) ? "schalter.licht_umschalten" : AKTIONEN[typ].befehle[befehl][1]);
+
 /** Formular → Aktion im Format von Home Assistant. */
-export function aktionBauen({ typ, befehl, entitaeten, helligkeit }) {
-  const def = AKTIONEN[typ]?.befehle[befehl];
-  if (!def || !entitaeten.length) return null;
-  const aktion = { ...zielAktion(def[1]), target: { entity_id: [...entitaeten] } };
+export function aktionBauen(f) {
+  const { typ, befehl, helligkeit } = f;
+  const def = AKTIONEN[typ];
+  if (!def?.befehle[befehl] || zielLeer(f) || (hatOrt(f) && !def.orte)) return null;
+  const aktion = { action: dienst(typ, befehl, f), target: zielSchreiben(f, "ziel") };
   if (typ === "licht" && befehl === "an" && helligkeit) aktion.data = { brightness_pct: helligkeit };
   return aktion;
 }
 
 /** Aktion → Formular; null, wenn das Formular sie nicht darstellen kann. */
 export function aktionLesen(aktion) {
-  const entitaeten = liste(aktion?.target?.entity_id);
   const { action, target, data, ...rest } = aktion || {};
-  if (!action || !entitaeten.length || Object.keys(rest).length || Object.keys(target).length > 1) return null;
+  const ziel = zielLesen(target, "ziel");
+  const bekannt = ZIEL_LISTE.map((k) => ZIELE[k].ziel);
+  if (!action || zielLeer(ziel) || Object.keys(rest).length || !Object.keys(target).every((k) => bekannt.includes(k))) return null;
   for (const [typ, def] of Object.entries(AKTIONEN)) {
-    for (const [befehl, [, dienst]] of Object.entries(def.befehle)) {
-      if (dienst !== action || !entitaeten.every((e) => def.domains.includes(e.split(".")[0]))) continue;
+    if (hatOrt(ziel) && !def.orte) continue;
+    for (const befehl of Object.keys(def.befehle)) {
+      if (dienst(typ, befehl, ziel) !== action || !ziel.entitaeten.every((e) => def.domains.includes(e.split(".")[0]))) continue;
       const { brightness_pct: helligkeit = null, ...fremd } = data || {};
       if (Object.keys(fremd).length || (helligkeit && befehl !== "an")) return null;
-      return { typ, befehl, entitaeten, helligkeit };
+      return { typ, befehl, ...ziel, helligkeit };
     }
   }
   return null;
@@ -68,25 +86,39 @@ export function aufzaehlen(namen) {
   return `${namen[0]} und ${namen.length - 1} weitere`;
 }
 
+/** Namen der Ziele, das Größte zuerst. orte: { raeume, etagen } aus schalter/stand. */
+export function zielNamen(f, states, orte) {
+  const namen = (k, weg) => f[k].map((id) => orte?.[k]?.find((o) => o.id === id)?.name || weg);
+  return [...namen("etagen", "Gelöschte Etage"), ...namen("raeume", "Gelöschter Raum"), ...f.entitaeten.map((e) => entitaetName(e, states))];
+}
+
+/** Räume oder Etagen, in denen es etwas Passendes gibt; ausgewählte bleiben immer sichtbar. */
+export function orteSuchen(orte, domains, suche, gewaehlt = []) {
+  const s = suche.trim().toLowerCase();
+  return orte
+    .map((o) => ({ id: o.id, name: o.name, anzahl: o.entitaeten.filter((e) => domains.includes(e.split(".")[0])).length }))
+    .filter((o) => (o.anzahl || gewaehlt.includes(o.id)) && (!s || o.name.toLowerCase().includes(s)));
+}
+
 /** Zwei Zeilen Text zu einer Aktion. */
-export function aktionText(aktion, states) {
+export function aktionText(aktion, states, orte) {
   const f = aktionLesen(aktion);
   if (!f) return { icon: "skript", titel: aktion?.alias || aktion?.action || "Eigene Aktion", unter: "Eigene Aktion, hier nicht änderbar" };
   const def = AKTIONEN[f.typ];
   const zusatz = f.helligkeit ? ` auf ${f.helligkeit} %` : "";
-  return { icon: def.icon, titel: aufzaehlen(f.entitaeten.map((e) => entitaetName(e, states))), unter: def.befehle[f.befehl][0] + zusatz };
+  return { icon: def.icon, titel: aufzaehlen(zielNamen(f, states, orte)), unter: (hatOrt(f) ? `${def.name}: ` : "") + def.befehle[f.befehl][0] + zusatz };
 }
 
 /** Kurztext der Belegung einer Taste und Klickart. */
-export function belegungText(wert, states) {
+export function belegungText(wert, states, orte) {
   if (!wert) return "";
   if (wert.dimmen) {
     const wie = { heller: "heller dimmen", dunkler: "dunkler dimmen", wechselnd: "dimmen" }[wert.dimmen.richtung];
-    return `${aufzaehlen(liste(wert.dimmen.lampen).map((e) => entitaetName(e, states)))} ${wie}`;
+    return `${aufzaehlen(zielNamen(zielLesen(wert.dimmen, "dimmen"), states, orte))} ${wie}`;
   }
   const a = liste(wert.aktionen);
   if (!a.length) return "";
-  const t = aktionText(a[0], states);
+  const t = aktionText(a[0], states, orte);
   return `${t.titel}: ${t.unter}${a.length > 1 ? ` (+${a.length - 1})` : ""}`;
 }
 
@@ -535,7 +567,7 @@ class SchalterPanel extends Basis {
     else {
       const aktionen = liste(w?.aktionen);
       inhalt += aktionen.map((a, i) => {
-        const t = aktionText(a, this._hass.states);
+        const t = aktionText(a, this._hass.states, this._stand);
         return `<div class="zeile"><span class="sym">${icon(t.icon)}</span><button class="mitte" data-aktion="bearbeiten" data-i="${i}"><b>${esc(t.titel)}</b><span class="neben">${esc(t.unter)}</span></button><button class="rund" data-aktion="loeschen" data-i="${i}" aria-label="Entfernen">${icon("zu", 20)}</button></div>`;
       }).join("") || '<p class="leer">Noch keine Aktion hinterlegt.</p>';
       inhalt += `<div class="knoepfe"><button class="knopf gold" data-aktion="neu">${icon("plus", 18)}Aktion hinzufügen</button>${aktionen.length ? test : ""}</div>`;
@@ -555,8 +587,8 @@ class SchalterPanel extends Basis {
     const richtung = d?.richtung || this._neueRichtung || dimmRichtung(s, this._taste);
     const schritt = d?.schritt || this._neuerSchritt || 6;
     const chips = (feld, werte, aktuell) => `<div class="chips">${werte.map(([k, n]) => `<button class="chip" data-aktion="${feld}" data-wert="${k}" aria-pressed="${k === aktuell}">${n}</button>`).join("")}</div>`;
-    const lampen = liste(d?.lampen).map((l) => entitaetName(l, this._hass.states));
-    return `<button class="zeile" data-aktion="lampen"><span class="sym">${icon("licht")}</span><span><b>${lampen.length ? esc(lampen.join(", ")) : "Lampen auswählen"}</b><span class="neben">Dimmt, solange du die Taste hältst</span></span>${icon("weiter", 20)}</button>
+    const lampen = zielNamen(zielLesen(d, "dimmen"), this._hass.states, this._stand);
+    return `<button class="zeile" data-aktion="lampen"><span class="sym">${icon("licht")}</span><span><b>${lampen.length ? esc(lampen.join(", ")) : "Lampen oder Räume auswählen"}</b><span class="neben">Dimmt, solange du die Taste hältst</span></span>${icon("weiter", 20)}</button>
       <p class="neben" style="margin:16px 0 8px">Richtung</p>${chips("richtung", [["heller", "Heller"], ["dunkler", "Dunkler"], ["wechselnd", "Im Wechsel"]], richtung)}
       <p class="neben" style="margin:0 0 8px">Tempo</p>${chips("schritt", [[3, "Langsam"], [6, "Normal"], [12, "Schnell"]], schritt)}
       ${d ? `<div class="knoepfe">${test}<button class="knopf" data-aktion="entfernen">Entfernen</button></div>` : ""}`;
@@ -569,7 +601,7 @@ class SchalterPanel extends Basis {
       const s = this._stand.schalter.find((x) => x.ieee === e.ieee);
       const taste = s?.tasten.find((t) => t.key === e.taste)?.name;
       const was = e.art ? `${taste}: ${ART_NAMEN[e.art].toLowerCase()}` : `Unbekannte Meldung „${e.unbekannt}“`;
-      const tut = e.art && belegungText(s?.belegung[e.taste]?.[e.art], this._hass.states);
+      const tut = e.art && belegungText(s?.belegung[e.taste]?.[e.art], this._hass.states, this._stand);
       return `<div class="zeile"><span class="sym">${icon("schalter")}</span><span><b>${esc(s?.titel || e.ieee)}</b><span class="neben">${esc(was)}${tut ? `<br>${esc(tut)}` : ""}</span></span><span class="neben">${vorZeit(e.zeit)}</span></div>`;
     }).join("")}</div>`;
   }
@@ -609,7 +641,8 @@ class SchalterPanel extends Basis {
       const befehle = !lampen && Object.keys(typ.befehle).length > 1 ? `<div class="wahl" style="flex:none;overflow-x:auto">${Object.entries(typ.befehle).map(([k, [n]]) => `<button data-aktion="befehl" data-befehl="${k}" aria-pressed="${k === b.befehl}" style="flex:1 0 auto;padding:0 12px">${n}</button>`).join("")}</div>` : "";
       const hell = b.typ === "licht" && b.befehl === "an" && !lampen
         ? `<label class="feld"><span>Helligkeit<output>${b.helligkeit ? `${b.helligkeit} %` : "wie zuletzt"}</output></span><input type="range" data-feld="helligkeit" min="0" max="100" step="5" value="${b.helligkeit || 0}"></label>` : "";
-      inhalt = `${kopf(lampen ? "Lampen zum Dimmen" : b.i == null ? "Aktion hinzufügen" : "Aktion ändern")}${chips}${befehle}${hell}
+      inhalt = `${kopf(lampen ? "Was soll dimmen?" : b.i == null ? "Aktion hinzufügen" : "Aktion ändern")}${chips}${befehle}${hell}
+${this._zielWahl(b)}
         <input class="suche" data-feld="suche" placeholder="Suchen" aria-label="Suchen" value="${esc(b.suche)}"><div class="auswahl"></div>
         <button class="knopf gold" style="margin-top:12px;flex:none" data-aktion="sichern">Speichern</button>`;
     }
@@ -617,23 +650,43 @@ class SchalterPanel extends Basis {
     if (b.art === "aktion" || b.art === "lampen") this._auswahl();
   }
 
+  /** Umschalter Einzeln/Räume/Etagen, nur wo es für die Aktion passende gibt. */
+  _zielWahl(b) {
+    const { domains, orte } = b.art === "lampen" ? AKTIONEN.licht : AKTIONEN[b.typ];
+    const da = ZIEL_LISTE.filter((k) => k === "entitaeten" || (orte && orteSuchen(this._stand[k], domains, "", b[k]).length));
+    if (da.length < 2) return "";
+    return `<div class="wahl ziele" style="flex:none" role="group" aria-label="Ziel">${da.map((k) => `<button data-aktion="ziel" data-ziel="${k}" class="${b[k].length ? "hat" : ""}" aria-pressed="${k === b.ziel}">${ZIELE[k].name}</button>`).join("")}</div>`;
+  }
+
   _auswahl() {
     const b = this._blatt;
     const domains = b.art === "lampen" ? ["light"] : AKTIONEN[b.typ].domains;
+    const zeile = (id, name, unter) => `<button class="zeile" role="checkbox" aria-checked="${b[b.ziel].includes(id)}" data-aktion="entitaet" data-id="${esc(id)}"><span class="kasten">${icon("haken", 18)}</span><span><b>${esc(name)}</b><span class="neben">${esc(unter)}</span></span></button>`;
+    this._ebene.querySelector("[data-aktion=sichern]").disabled = zielLeer(b);
+    if (b.ziel !== "entitaeten") {
+      const [eins, viele] = { light: ["Lampe", "Lampen"], cover: ["Rollladen", "Rollläden"], media_player: ["Gerät", "Geräte"] }[domains[0]];
+      const orte = orteSuchen(this._stand[b.ziel], domains, b.suche, b[b.ziel]);
+      this._ebene.querySelector(".auswahl").innerHTML = orte.map((o) => zeile(o.id, o.name, `${o.anzahl} ${o.anzahl === 1 ? eins : viele}`)).join("") || '<p class="leer">Nichts gefunden.</p>';
+      return;
+    }
     const treffer = entitaetenSuchen(this._hass.states, domains, b.suche);
     // Ausgewählte zuerst, solange nicht gesucht wird
     if (!b.suche) treffer.sort((x, y) => b.zuerst.includes(y.id) - b.zuerst.includes(x.id));
-    this._ebene.querySelector(".auswahl").innerHTML = treffer.map((e) => `<button class="zeile" role="checkbox" aria-checked="${b.entitaeten.includes(e.id)}" data-aktion="entitaet" data-id="${esc(e.id)}"><span class="kasten">${icon("haken", 18)}</span><span><b>${esc(e.name)}</b><span class="neben">${esc(e.id)}</span></span></button>`).join("") || '<p class="leer">Nichts gefunden.</p>';
-    this._ebene.querySelector("[data-aktion=sichern]").disabled = !b.entitaeten.length;
+    this._ebene.querySelector(".auswahl").innerHTML = treffer.map((e) => zeile(e.id, e.name, e.id)).join("") || '<p class="leer">Nichts gefunden.</p>';
+  }
+
+  /** Beim Öffnen: die Liste zeigen, in der schon etwas gewählt ist. */
+  _zielStart(f) {
+    return { ...f, suche: "", zuerst: [...f.entitaeten], ziel: ZIEL_LISTE.find((k) => f[k].length) || "entitaeten" };
   }
 
   _aktionsblatt(aktion, i) {
-    const f = aktion ? aktionLesen(aktion) : { typ: "licht", befehl: "um", entitaeten: [], helligkeit: null };
+    const f = aktion ? aktionLesen(aktion) : { typ: "licht", befehl: "um", ...zielLesen(), helligkeit: null };
     if (!f) {
       this._melden("Diese Aktion lässt sich hier nur entfernen.");
       return;
     }
-    this._blattZeigen({ art: "aktion", i, suche: "", ...f, entitaeten: [...f.entitaeten], zuerst: [...f.entitaeten] });
+    this._blattZeigen({ art: "aktion", i, ...this._zielStart(f) });
   }
 
   // --- Bedienung ----------------------------------------------------------------------------------
@@ -695,11 +748,8 @@ class SchalterPanel extends Basis {
       case "testen": this._ws("testen", { ieee: this._ieee, taste: this._taste, art: this._art }).then((ok) => ok && this._melden("Ausgeführt.")); break;
       case "richtung": this._dimmenAendern({ richtung: d.wert }); break;
       case "schritt": this._dimmenAendern({ schritt: +d.wert }); break;
-      case "lampen": {
-        const lampen = liste(this._wert?.dimmen?.lampen);
-        this._blattZeigen({ art: "lampen", suche: "", entitaeten: [...lampen], zuerst: lampen });
-        break;
-      }
+      case "lampen": this._blattZeigen({ art: "lampen", ...this._zielStart(zielLesen(this._wert?.dimmen, "dimmen")) }); break;
+      case "ziel": this._blattZeigen({ ...b, ziel: d.ziel, suche: "" }); break;
       case "ansicht": this._blattZeigen({ art: "ansicht", titel: this._schalter.titel, bild: this._schalter.bild, raum: this._schalter.raum }); break;
       case "weg": this._blattZeigen({ art: "weg", schalter: this._stand.schalter.filter((s) => !s.vorhanden && (!d.ieee || s.ieee === d.ieee)) }); break;
       case "weg-ja":
@@ -714,12 +764,13 @@ class SchalterPanel extends Basis {
       case "ansicht-sichern":
         this._ws("ansicht", { ieee: this._ieee, titel: b.titel, bild: b.bild, raum: b.raum || null }).then((ok) => ok && this._blattZeigen(null));
         break;
-      case "typ": this._blattZeigen({ ...b, typ: d.typ, befehl: Object.keys(AKTIONEN[d.typ].befehle)[0], entitaeten: [], zuerst: [], suche: "", helligkeit: null }); break;
+      case "typ": this._blattZeigen({ ...b, typ: d.typ, befehl: Object.keys(AKTIONEN[d.typ].befehle)[0], helligkeit: null, ...this._zielStart(zielLesen()) }); break;
       case "befehl": this._blattZeigen({ ...b, befehl: d.befehl }); break;
       case "entitaet":
-        b.entitaeten = b.entitaeten.includes(d.id) ? b.entitaeten.filter((x) => x !== d.id) : [...b.entitaeten, d.id];
-        el.setAttribute("aria-checked", b.entitaeten.includes(d.id));
-        this._ebene.querySelector("[data-aktion=sichern]").disabled = !b.entitaeten.length;
+        b[b.ziel] = b[b.ziel].includes(d.id) ? b[b.ziel].filter((x) => x !== d.id) : [...b[b.ziel], d.id];
+        el.setAttribute("aria-checked", b[b.ziel].includes(d.id));
+        this._ebene.querySelector("[data-aktion=sichern]").disabled = zielLeer(b);
+        this._ebene.querySelector(`[data-ziel=${b.ziel}]`)?.classList.toggle("hat", b[b.ziel].length > 0);
         break;
       case "sichern": this._sichern(b, aktionen); break;
       case "schliessen": this._blattZeigen(null); break;
@@ -730,8 +781,8 @@ class SchalterPanel extends Basis {
   async _sichern(b, aktionen) {
     let wert;
     if (b.art === "lampen") {
-      const alt = this._wert?.dimmen || { richtung: this._neueRichtung || dimmRichtung(this._schalter, this._taste), schritt: this._neuerSchritt || 6 };
-      wert = { dimmen: { ...alt, lampen: b.entitaeten } };
+      const { richtung = this._neueRichtung || dimmRichtung(this._schalter, this._taste), schritt = this._neuerSchritt || 6 } = this._wert?.dimmen || {};
+      wert = { dimmen: { ...zielSchreiben(b, "dimmen"), richtung, schritt } };
     } else {
       const aktion = aktionBauen(b);
       wert = { aktionen: b.i == null ? [...aktionen, aktion] : aktionen.map((a, i) => (i === b.i ? aktion : a)) };

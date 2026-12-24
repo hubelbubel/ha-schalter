@@ -1,9 +1,7 @@
 # Selbsteinschätzung. Die Doku-Regeln beziehen sich auf die README (keine Seite auf home-assistant.io).
 rules:
   # Bronze
-  action-setup:
-    status: exempt
-    comment: Keine eigenen Aktionen.
+  action-setup: done
   appropriate-polling:
     status: exempt
     comment: Kein Abfragen, MQTT meldet sich.
@@ -12,9 +10,7 @@ rules:
   config-flow-test-coverage: done
   config-flow: done
   dependency-transparency: done
-  docs-actions:
-    status: exempt
-    comment: Keine eigenen Aktionen.
+  docs-actions: done
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done

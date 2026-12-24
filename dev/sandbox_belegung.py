@@ -26,6 +26,22 @@ print(
     json.dumps(
         [
             {"type": "config/area_registry/create", "name": "Dachgeschoss"},
+            {"type": "config/floor_registry/create", "name": "Oben"},
+            {"type": "config/area_registry/update", "area_id": "dachgeschoss", "floor_id": "oben"},
+            *(
+                {"type": "config/entity_registry/update", "entity_id": e, "area_id": "dachgeschoss"}
+                for e in ("light.dachgeschoss", "light.flur")
+            ),
+            belegen(
+                PAULMANN,
+                "2",
+                "einfach",
+                {
+                    "aktionen": [
+                        {"action": "schalter.licht_umschalten", "target": {"floor_id": ["oben"]}}
+                    ]
+                },
+            ),
             {"type": "schalter/ansicht", "ieee": GIRA, "raum": "dachgeschoss"},
             belegen(GIRA, "1", "einfach", licht("toggle", "light.dachgeschoss")),
             belegen(GIRA, "1", "zweifach", licht("toggle", "light.flur")),
